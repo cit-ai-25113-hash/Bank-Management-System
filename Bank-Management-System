@@ -1,0 +1,271 @@
+
+#include <iostream>
+#include <vector>
+#include <string>
+using namespace std;
+
+// Base Class
+class Account {
+protected:
+    int accountNumber;
+    string ownerName;
+    double balance;
+
+public:
+    // Constructor
+    Account(int num, string name, double bal) {
+        accountNumber = num;
+        ownerName = name;
+        balance = bal;
+    }
+
+    // Destructor
+    virtual ~Account() {
+        cout << "Account closed.\n";
+    }
+
+    // Deposit
+    void deposit(double amount) {
+        if (amount > 0) {
+            balance += amount;
+            cout << "Deposit successful!\n";
+        }
+    }
+
+    // Function Overloading
+    void deposit(double amount, string message) {
+        deposit(amount);
+        cout << message << endl;
+    }
+
+    // Withdraw
+    bool withdraw(double amount) {
+        if (amount > 0 && amount <= balance) {
+            balance -= amount;
+            cout << "Withdrawal successful!\n";
+            return true;
+        }
+
+        cout << "Insufficient balance!\n";
+        return false;
+    }
+
+    // Virtual Function
+    virtual void display() {
+        cout << "\nAccount Number: " << accountNumber;
+        cout << "\nOwner Name: " << ownerName;
+        cout << "\nBalance: " << balance << endl;
+    }
+
+    int getAccountNumber() {
+        return accountNumber;
+    }
+};
+
+// Derived Class
+class SavingsAccount : public Account {
+public:
+    SavingsAccount(int num, string name, double bal)
+        : Account(num, name, bal) {
+    }
+
+    void display() override {
+        cout << "\n--- Savings Account ---";
+        Account::display();
+    }
+};
+
+// Bank Class
+class Bank {
+private:
+    vector<Account*> accounts;
+
+public:
+    ~Bank() {
+        for (Account* acc : accounts) {
+            delete acc;
+        }
+    }
+
+    void createAccount() {
+        int num;
+        string name;
+        double bal;
+
+        cout << "Enter Account Number: ";
+        cin >> num;
+
+        cout << "Enter Owner Name: ";
+        cin >> name;
+
+        cout << "Enter Initial Balance: ";
+        cin >> bal;
+
+        accounts.push_back(
+            new SavingsAccount(num, name, bal)
+        );
+
+        cout << "Account created successfully!\n";
+    }
+
+    void showAccounts() {
+        if (accounts.empty()) {
+            cout << "No accounts found.\n";
+            return;
+        }
+
+        for (Account* acc : accounts) {
+            acc->display();
+        }
+    }
+
+    void searchAccount() {
+        int num;
+
+        cout << "Enter Account Number: ";
+        cin >> num;
+
+        for (Account* acc : accounts) {
+            if (acc->getAccountNumber() == num) {
+                acc->display();
+                return;
+            }
+        }
+
+        cout << "Account not found.\n";
+    }
+
+    void depositMoney() {
+        int num;
+        double amount;
+
+        cout << "Enter Account Number: ";
+        cin >> num;
+
+        for (Account* acc : accounts) {
+            if (acc->getAccountNumber() == num) {
+                cout << "Enter Amount: ";
+                cin >> amount;
+                acc->deposit(amount);
+                return;
+            }
+        }
+
+        cout << "Account not found.\n";
+    }
+
+    void withdrawMoney() {
+        int num;
+        double amount;
+
+        cout << "Enter Account Number: ";
+        cin >> num;
+
+        for (Account* acc : accounts) {
+            if (acc->getAccountNumber() == num) {
+                cout << "Enter Amount: ";
+                cin >> amount;
+                acc->withdraw(amount);
+                return;
+            }
+        }
+
+        cout << "Account not found.\n";
+    }
+
+    void transferMoney() {
+        int from, to;
+        double amount;
+
+        cout << "Enter Sender Account: ";
+        cin >> from;
+
+        cout << "Enter Receiver Account: ";
+        cin >> to;
+
+        cout << "Enter Amount: ";
+        cin >> amount;
+
+        Account* sender = nullptr;
+        Account* receiver = nullptr;
+
+        for (Account* acc : accounts) {
+            if (acc->getAccountNumber() == from)
+                sender = acc;
+
+            if (acc->getAccountNumber() == to)
+                receiver = acc;
+        }
+
+        if (sender == nullptr || receiver == nullptr) {
+            cout << "Account not found!\n";
+            return;
+        }
+
+        if (sender == receiver) {
+            cout << "Cannot transfer to the same account!\n";
+            return;
+        }
+
+        if (sender->withdraw(amount)) {
+            receiver->deposit(amount);
+            cout << "Transfer successful!\n";
+        }
+    }
+};
+
+// Main Function
+int main() {
+    Bank bank;
+    int choice;
+
+    do {
+        cout << "\n===== BANK MANAGEMENT SYSTEM =====\n";
+        cout << "1. Create Account\n";
+        cout << "2. Show All Accounts\n";
+        cout << "3. Search Account\n";
+        cout << "4. Deposit Money\n";
+        cout << "5. Withdraw Money\n";
+        cout << "6. Transfer Money\n";
+        cout << "0. Exit\n";
+
+        cout << "Enter Your Choice: ";
+        cin >> choice;
+
+        switch (choice) {
+        case 1:
+            bank.createAccount();
+            break;
+
+        case 2:
+            bank.showAccounts();
+            break;
+
+        case 3:
+            bank.searchAccount();
+            break;
+
+        case 4:
+            bank.depositMoney();
+            break;
+
+        case 5:
+            bank.withdrawMoney();
+            break;
+
+        case 6:
+            bank.transferMoney();
+            break;
+
+        case 0:
+            cout << "Thank you for using our system!\n";
+            break;
+
+        default:
+            cout << "Invalid choice!\n";
+        }
+
+    } while (choice != 0);
+
+    return 0;
+}
